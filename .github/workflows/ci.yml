@@ -8,17 +8,21 @@ permissions:
   contents: read
 
 jobs:
-  shellcheck:
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install ShellCheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
 
-      - name: Check Bash syntax
-        run: bash -n configure-cinnamon.sh
+      - name: Lint and check formatting
+        run: |
+          uvx ruff@0.17.8 check .
+          uvx ruff@0.17.8 format --check .
 
-      - name: Run ShellCheck
-        run: shellcheck configure-cinnamon.sh
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
